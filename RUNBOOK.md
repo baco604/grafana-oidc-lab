@@ -34,7 +34,12 @@ The local `admin` account still signs in with its username and password.
 
 **If it goes wrong:**
 - **First check: the redirect URI.** Compare the `redirect_uri` in the address bar of the error page with the provider's Redirect URIs, character by character: scheme, host, port, path, trailing slash.
-- **Redirect URI break/fix (Section 05): not yet run.** I'll record what broke, the exact error, where it appeared (the error page versus Events > Logs) and what fixed it once I've done the test.
+- **Redirect URI break/fix (Section 05, done on purpose):**
+  - **What broke:** I added an `x` to the registered redirect URI in Authentik, so it ended `/login/generic_oauthx`.
+  - **What I saw:** Clicking Sign in with Authentik stopped at Authentik before the login screen: *"Redirect URI Error: The request fails due to a missing, invalid, or mismatching redirection URI (redirect_uri)."* The address bar showed Grafana asking for `.../login/generic_oauth`, which no longer matched what was registered.
+  - **Where I saw it:** The error page was the only evidence of the failure. Events > Logs showed just *Model updated: Grafana OIDC* by akadmin, which records who changed what and when. There was no entry for the failed sign-in, because Authentik refused the request before anyone logged in.
+  - **What fixed it:** Restoring the redirect URI to the exact value recorded before the change (`http://<grafana-host>:<port>/login/generic_oauth`). Sign in with Authentik then landed in Grafana again.
+  - **Next time:** Check Events > Logs for a recent change to the provider, then compare the `redirect_uri` in the error page's address bar with the registered value.
 - **"Client ID Error":** a space at either end of the Client Id in Grafana, or a leftover `some_id`.
 - **Everyone lands as Viewer:** the `groups` claim isn't arriving. Check that `profile` is selected on the provider and listed in Grafana's Scopes, and check the provider's Preview tab for `groups`.
 - **Role doesn't change after a fix:** Grafana sets the role at login. Sign the user fully out (including Authentik) and back in.

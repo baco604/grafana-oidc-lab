@@ -39,6 +39,12 @@ In [rbac-lab](https://github.com/baco604/rbac-lab), I gated WordPress on a group
 
 All three signed in through Authentik (explicit consent). I confirmed their roles in Grafana under Organization users. Grafana's org Admin is not the server-wide Grafana Admin role, and this setup never assigns that one.
 
+## Break/fix: redirect URI mismatch
+
+I broke the most common OIDC failure on purpose by adding an `x` to the end of the registered redirect URI. Grafana's sign-in stopped at Authentik with a **Redirect URI Error**, before anyone logged in. Authentik's Events > Logs recorded only my configuration change (*Model updated: Grafana OIDC*), not the failed sign-in, so the error page was the evidence of the failure and the log showed who changed what and when. Restoring the exact URI fixed it, and Sign in with Authentik worked again. The details are in [RUNBOOK.md](RUNBOOK.md).
+
+![Redirect URI Error](screenshots/04-break-redirect-uri-error.png)
+
 ## Screenshots
 
 The server address, client ID and usernames are blurred. The client secret is never shown.
